@@ -103,31 +103,42 @@ export function phase1Solutions(cubie, d1, maxSolutions, ctx) {
 
 // --- Driver: cari total terpendek; kembalikan array indeks gerakan / null ---
 // debug (opsional): objek yang diisi .log dan .h1.
+// opts tambahan (M3): targetLen — hanya terima solusi yang LEBIH PENDEK dari
+//   targetLen (pencarian improvement-only; bestLen awal = targetLen);
+//   maxP1At12 — batas endpoint khusus untuk d1=12 (bila tidak diisi, pakai
+//   maxP1Solutions); d1Min/d1Max — batasi level d1 yang dijelajahi.
 export function twoPhase(cubie, nodeBudget, opts = {}) {
   const {
     maxP1Solutions = 300,
     p2NodeCap = 50000,
     debug = null,
+    targetLen = Infinity,
+    maxP1At12 = null,
+    d1Min = null,
+    d1Max = 12,
   } = opts;
   setup();
   const start = coordsOf(cubie);
   if (isSolvedCoord(start)) return [];
   const h1 = h1Of(start.flip, start.twist, start.slice);
   if (debug) { debug.log = []; debug.h1 = h1; }
-  let best = null, bestLen = Infinity;
+  let best = null, bestLen = targetLen;
   const seen = new Set();
   const ctx = { nodes: 0, budget: nodeBudget, callNodes: 0, callCap: Infinity };
   try {
-    for (let d1 = h1; d1 <= 12 && d1 < bestLen; d1++) {
+    const lo = Math.max(h1, d1Min ?? h1);
+    const hi = Math.min(12, d1Max);
+    for (let d1 = lo; d1 <= hi && d1 < bestLen; d1++) {
       const n0 = ctx.nodes;
       const ends = [];
+      const cap = (d1 === 12 && maxP1At12 != null) ? maxP1At12 : maxP1Solutions;
       dfs1(start.flip, start.twist, start.slice, 0, d1, -1, [], ctx, (p1) => {
         const k2 = coordsOf(applyCubieSeq(cubie, p1));
         const key = (k2.cp * 40320 + k2.ep) * 24 + k2.sp;
         if (seen.has(key)) return false;
         seen.add(key);
         ends.push({ p1, k2, h2: h2Of(k2.cp, k2.ep, k2.sp) });
-        return ends.length >= maxP1Solutions;
+        return ends.length >= cap;
       });
       ends.sort((a, b) => a.h2 - b.h2);
       let tried = 0, capped = 0;

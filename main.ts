@@ -4,7 +4,7 @@
 // tanpa jam dinding / env / file di luar /bot, /input, /output, /tmp.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { solve } from './twophase.js';
+import { solve } from './twophase3.js';
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
